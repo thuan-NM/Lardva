@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/lardva-logo.svg" alt="Lardva caterpillar logo" width="200">
+  <img src="https://raw.githubusercontent.com/thuan-NM/Lardva/v2.0.0/assets/lardva-logo.svg" alt="Lardva caterpillar logo" width="200">
 </p>
 
 <h1 align="center">Lardva</h1>
@@ -7,6 +7,12 @@
 <p align="center"><strong>Engineer with intent. Execute with evidence.</strong></p>
 
 <p align="center">A portable, spec-driven engineering harness for AI coding agents.</p>
+
+<p align="center">
+  <a href="https://github.com/thuan-NM/Lardva/actions/workflows/test.yml"><img src="https://github.com/thuan-NM/Lardva/actions/workflows/test.yml/badge.svg?branch=main" alt="test"></a>
+  <a href="https://github.com/thuan-NM/Lardva/releases/latest"><img src="https://img.shields.io/github/v/release/thuan-NM/Lardva" alt="release"></a>
+  <a href="https://github.com/thuan-NM/Lardva/blob/main/LICENSE"><img src="https://img.shields.io/github/license/thuan-NM/Lardva" alt="license: MIT"></a>
+</p>
 
 ---
 
@@ -37,17 +43,13 @@ Instruction-level guidance shapes what the model is asked to do; it does not gua
 
 ## How it works
 
-```mermaid
-flowchart LR
-    I["lardva init (or install.py)"] -->|copies payload, never overwrites| P[Your repository]
-    P --> A[AGENTS.md / CLAUDE.md]
-    A --> S[".agents/skills/*"]
-    S --> C[".agents/scripts/context.py"]
-    S --> E[".agents/scripts/evidence.py"]
-    C --> X[".agents/context/ (project context + manifest)"]
-    C --> R[".agent-runs/ (snapshots, handoffs; git-ignored)"]
-    E --> R
-    S -. optional, authorized .-> G[Guest provider review<br/>Claude Code / Codex]
+```text
+lardva init (or install.py) --copies payload, never overwrites--> your repository
+  AGENTS.md / CLAUDE.md --> .agents/skills/*
+    .agents/scripts/context.py  --> .agents/context/ (project context + manifest)
+                                --> .agent-runs/ (snapshots, handoffs; git-ignored)
+    .agents/scripts/evidence.py --> .agent-runs/
+    optional, authorized: guest provider review (Claude Code / Codex)
 ```
 
 1. The agent reads `AGENTS.md`, `.agents/PROJECT.md` and the skill that matches the task.
@@ -68,7 +70,7 @@ lardva init
 lardva doctor
 ```
 
-Pin a tag (`@vX.Y.Z`) or a commit for reproducible installs. Then restart Claude Code or Codex in the project and ask:
+Pin a tag (`@vX.Y.Z`) or a commit for reproducible installs. [Getting started](https://github.com/thuan-NM/Lardva/blob/main/docs/GETTING-STARTED.md) walks through existing repositories, adoption of `install.py` installs, safe updates, uninstall and troubleshooting. Then restart Claude Code or Codex in the project and ask:
 
 ```text
 Read AGENTS.md. Use context-sync on this repository; do not modify source or specs; report readiness and open decisions.
@@ -270,14 +272,14 @@ payload/                      everything copied into a project
 - Name-based discovery recognizes common build, CI and specification files only; unusual build inputs (for example `cmake/toolchain.cmake`) need to be added to `verification.md`'s inputs by hand.
 - PROJECT.md invalidates only artifacts whose inputs declare it (all generated artifacts from `init`, but not a manifest created before this change until PROJECT.md is added to its inputs or `.` covers it). Approved handoff scope is checked by its literal base only: a glob like `src/**/*.pem` that matches only excluded files is accepted but never fingerprinted. User-owned files inside `.agents/context` are tracked only when an input names or covers them (`.`), are not reported as uncovered, and `affected` still lists them as excluded. Create the `.agent-runs/<run-id>` directory before `capture --out` writes into it.
 - A literal input whose parent directory cannot be read is treated as absent; scans report unreadable directories they reach, but not ones hidden behind a denied lookup.
-- `lardva` is installed from a git tag; it is not published to PyPI. It has no rollback of completed operations, never removes directories or the `.gitignore` line, and recovery can leave added files for you to delete or adopt.
+- `lardva` has no rollback of completed operations, never removes directories or the `.gitignore` line, and recovery can leave added files for you to delete or adopt.
 - `lardva` assumes a single writer and a trusted local workspace: it does not detect another program writing between its last check and its write, does not defend against someone who controls your filesystem, and offers best-effort recovery after power loss. Safe file creation needs hard-link support from the project's filesystem; without it, commands stop before overwriting anything.
 - Line-ending-only changes count as unmodified for `lardva update`, which then writes LF.
 - The bundled tests do not prove that a Claude-Codex workflow has run end to end.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](https://github.com/thuan-NM/Lardva/blob/main/CONTRIBUTING.md). Changes are recorded in [CHANGELOG.md](https://github.com/thuan-NM/Lardva/blob/main/CHANGELOG.md).
 
 ## The story behind Lardva
 
@@ -285,7 +287,7 @@ Lardva is a blend of *Lard* and *Larva*, inspired by two affectionate nicknames.
 
 ## License and acknowledgments
 
-Lardva is released under the [MIT License](LICENSE).
+Lardva is released under the [MIT License](https://github.com/thuan-NM/Lardva/blob/main/LICENSE).
 
 Lardva synthesizes and rewrites engineering principles from harnesses its author has used; it contains no third-party source code or business documents. Optional tools referenced in the documentation ([RTK](https://github.com/rtk-ai/rtk), [Caveman](https://github.com/JuliusBrussee/caveman), [Ponytail](https://github.com/DietrichGebert/ponytail), [GitNexus](https://github.com/abhigyanpatwari/GitNexus)) are separate projects under their own licenses and are not bundled.
 
