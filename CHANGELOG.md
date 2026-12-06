@@ -2,6 +2,11 @@
 
 All notable changes to this project are recorded here. `2.0.0` is the first packaged release.
 
+## [Unreleased]
+
+### Changed
+- Installation documentation recommends PyPI (`uv tool install lardva`, `pipx install lardva`); the pinned GitHub tag install remains documented. README PyPI badges.
+
 ## [2.0.1] - 2026-12-06
 
 Documentation and packaging only; the payload, skills and CLI behavior are unchanged from 2.0.0. The first version intended for PyPI.
