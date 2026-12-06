@@ -63,7 +63,7 @@ lardva init (or install.py) --copies payload, never overwrites--> your repositor
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/). Use `python` instead of `python3` on Windows.
 
 ```bash
-uv tool install git+https://github.com/thuan-NM/Lardva.git@v2.0.0   # or: pipx install git+https://github.com/thuan-NM/Lardva.git@v2.0.0
+uv tool install git+https://github.com/thuan-NM/Lardva.git@v2.0.1   # or: pipx install git+https://github.com/thuan-NM/Lardva.git@v2.0.1
 cd /path/to/your-project
 lardva init --dry-run    # shows what would be written; writes nothing
 lardva init
