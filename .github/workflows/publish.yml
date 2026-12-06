@@ -1,0 +1,159 @@
+name: publish
+
+# Manual, owner-approved publication of an existing release tag to TestPyPI or PyPI.
+# Trusted Publishing (OIDC) only: no API tokens. See docs/PHASE4-RELEASE-PLAN.md.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build, e.g. v2.0.0"
+        required: true
+      sha:
+        description: "Full 40-character commit SHA the tag must point to"
+        required: true
+      target:
+        description: "Package index"
+        required: true
+        type: choice
+        options: [testpypi, pypi]
+      expected_sha256:
+        description: "'<wheel sha256> <sdist sha256>' from an independent build (local replica or the TestPyPI run log); required for pypi"
+        required: false
+        default: ""
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.verify.outputs.version }}
+      sums: ${{ steps.sums.outputs.sums }}
+    env:
+      TAG: ${{ inputs.tag }}
+      SHA: ${{ inputs.sha }}
+    steps:
+      - name: Validate inputs
+        run: |
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || { echo "bad tag: $TAG"; exit 1; }
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "bad sha"; exit 1; }
+          if [ "$TARGET" = pypi ] && [ -z "$EXPECTED" ]; then echo "pypi needs expected_sha256 from an independent build, not from the TestPyPI index"; exit 1; fi
+        env:
+          TARGET: ${{ inputs.target }}
+          EXPECTED: ${{ inputs.expected_sha256 }}
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+        with:
+          version: "0.13.1"
+          enable-cache: false  # never restore a cache written by other workflows into a release build
+      - name: Verify source commit, version and history snapshot
+        id: verify
+        run: |
+          git fetch --no-tags --depth=1 origin "+refs/tags/$TAG:refs/tags/$TAG"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$SHA" || { echo "tag does not point to $SHA"; exit 1; }
+          test "$(git rev-parse HEAD)" = "$SHA"
+          version=$(PYTHONPATH=src python -B -c 'import lardva; print(lardva.__version__)')
+          test "v$version" = "$TAG" || { echo "__version__ $version does not match $TAG"; exit 1; }
+          python -B scripts/gen_history.py --check
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build sdist and wheel (testpypi; pinned build backend, reproducible timestamps)
+        if: inputs.target == 'testpypi'
+        run: |
+          # The tag only requires hatchling>=1.27; pin the exact backend that produced the verified hashes.
+          printf '%s\n' hatchling==1.33.0 packaging==26.4 pathspec==1.1.1 pluggy==1.7.0 \
+            tomlkit==0.15.3 trove-classifiers==2026.9.21.13 > "$RUNNER_TEMP/build-constraints.txt"
+          SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) uv build --python 3.12 -b "$RUNNER_TEMP/build-constraints.txt"
+      - name: Fetch the exact files verified on TestPyPI (pypi; promote, never rebuild)
+        if: inputs.target == 'pypi'
+        env:
+          VERSION: ${{ steps.verify.outputs.version }}
+        run: |
+          mkdir dist
+          python3 -I - <<'PY'
+          import json, os, urllib.request
+          v = os.environ['VERSION']
+          with urllib.request.urlopen(f'https://test.pypi.org/pypi/lardva/{v}/json') as r:
+              files = json.load(r)['urls']
+          for f in files:
+              urllib.request.urlretrieve(f['url'], os.path.join('dist', f['filename']))
+          PY
+      - name: Record SHA-256 before any other tool runs (the file-name check also rejects extra or missing files)
+        id: sums
+        env:
+          VERSION: ${{ steps.verify.outputs.version }}
+        run: |
+          test "$(ls dist | sort | tr '\n' ' ')" = "lardva-$VERSION-py3-none-any.whl lardva-$VERSION.tar.gz "
+          cd dist && sha256sum * | tee ../SHA256SUMS
+          { echo 'sums<<EOF'; cat ../SHA256SUMS; echo EOF; } >> "$GITHUB_OUTPUT"
+      - name: Match the expected hashes, if given
+        if: inputs.expected_sha256 != ''
+        env:
+          EXPECTED: ${{ inputs.expected_sha256 }}
+        run: |
+          actual="$(awk '/\.whl$/{w=$1} /\.tar\.gz$/{s=$1} END{print w" "s}' SHA256SUMS)"
+          test "$actual" = "$EXPECTED" || { echo "build differs from the expected artifacts: $actual"; exit 1; }
+      - name: Check metadata
+        run: uvx --from 'twine==7.0.0' twine check --strict dist/*
+      - name: Verify wheel contents, then install with uv and pipx and run the lifecycle
+        run: python -B scripts/smoke_wheel.py
+      - name: Artifacts unchanged by the smoke test
+        run: cd dist && sha256sum -c ../SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ inputs.target }}
+      url: ${{ inputs.target == 'pypi' && 'https://pypi.org/p/lardva' || 'https://test.pypi.org/p/lardva' }}
+    permissions:
+      id-token: write  # Trusted Publishing; the only permission in this job
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: dist
+          path: dist/
+      - name: Verify the exact artifacts built and smoke-tested above
+        env:
+          SUMS: ${{ needs.build.outputs.sums }}
+        run: cd dist && printf '%s\n' "$SUMS" | sha256sum -c - && test "$(ls | wc -l)" = 2
+      - name: Refuse a version whose existing files differ from these artifacts
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          SUMS: ${{ needs.build.outputs.sums }}
+          INDEX: ${{ inputs.target == 'pypi' && 'https://pypi.org' || 'https://test.pypi.org' }}
+        run: |
+          code=$(curl -s -o release.json -w '%{http_code}' "$INDEX/pypi/lardva/$VERSION/json")
+          if [ "$code" = 404 ]; then exit 0; fi
+          test "$code" = 200 || { echo "unexpected HTTP $code from $INDEX"; exit 1; }
+          # A partial earlier upload may be completed with the same bytes; anything else stops here.
+          python3 - <<'PY'
+          import json, os, sys
+          ours = {l.split()[1]: l.split()[0] for l in os.environ['SUMS'].splitlines() if l.strip()}
+          theirs = {u['filename']: u['digests']['sha256'] for u in json.load(open('release.json'))['urls']}
+          bad = [f for f, h in theirs.items() if ours.get(f) != h]
+          if bad: sys.exit(f'files on the index differ from these artifacts: {bad}')
+          if set(theirs) == set(ours): sys.exit('this version is already complete on the index')
+          print('completing a partial upload with identical bytes:', sorted(set(ours) - set(theirs)))
+          PY
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: ${{ inputs.target == 'pypi' && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
+          attestations: true
+          skip-existing: true  # only files whose bytes were proven identical above can exist
