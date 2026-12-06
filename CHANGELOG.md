@@ -2,7 +2,9 @@
 
 All notable changes to this project are recorded here. `2.0.0` is the first packaged release.
 
-## [Unreleased]
+## [2.0.1] - 2026-12-06
+
+Documentation and packaging only; the payload, skills and CLI behavior are unchanged from 2.0.0. The first version intended for PyPI.
 
 ### Added
 - Manual `publish` workflow: builds an existing release tag after checking its commit, version and history snapshot, smoke-tests the wheel, and uploads the verified files to TestPyPI or PyPI with Trusted Publishing. The TestPyPI path builds with a pinned build backend; the PyPI path promotes the exact files from TestPyPI instead of rebuilding. Not yet run.
