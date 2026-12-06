@@ -2,6 +2,15 @@
 
 All notable changes to this project are recorded here. `2.0.0` is the first packaged release.
 
+## [Unreleased]
+
+### Added
+- Manual `publish` workflow: builds an existing release tag after checking its commit, version and history snapshot, smoke-tests the wheel, and uploads the verified files to TestPyPI or PyPI with Trusted Publishing. The TestPyPI path builds with a pinned build backend; the PyPI path promotes the exact files from TestPyPI instead of rebuilding. Not yet run.
+- `docs/GETTING-STARTED.md` (existing repositories, adoption, safe updates, troubleshooting) and `docs/PHASE4-RELEASE-PLAN.md`.
+
+### Changed
+- README: CI, release and license badges; link to the getting-started guide. For the PyPI project page: absolute logo and links, the diagram as plain text, and the "not published to PyPI" sentence removed.
+
 ## [2.0.0] - 2026-12-05
 
 ### Breaking
