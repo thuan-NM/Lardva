@@ -10,6 +10,8 @@
 
 <p align="center">
   <a href="https://github.com/thuan-NM/Lardva/actions/workflows/test.yml"><img src="https://github.com/thuan-NM/Lardva/actions/workflows/test.yml/badge.svg?branch=main" alt="test"></a>
+  <a href="https://pypi.org/project/lardva/"><img src="https://img.shields.io/pypi/v/lardva" alt="PyPI"></a>
+  <a href="https://pypi.org/project/lardva/"><img src="https://img.shields.io/pypi/pyversions/lardva" alt="Python versions"></a>
   <a href="https://github.com/thuan-NM/Lardva/releases/latest"><img src="https://img.shields.io/github/v/release/thuan-NM/Lardva" alt="release"></a>
   <a href="https://github.com/thuan-NM/Lardva/blob/main/LICENSE"><img src="https://img.shields.io/github/license/thuan-NM/Lardva" alt="license: MIT"></a>
 </p>
@@ -63,14 +65,14 @@ lardva init (or install.py) --copies payload, never overwrites--> your repositor
 Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/). Use `python` instead of `python3` on Windows.
 
 ```bash
-uv tool install git+https://github.com/thuan-NM/Lardva.git@v2.0.1   # or: pipx install git+https://github.com/thuan-NM/Lardva.git@v2.0.1
+uv tool install lardva      # or: pipx install lardva
 cd /path/to/your-project
 lardva init --dry-run    # shows what would be written; writes nothing
 lardva init
 lardva doctor
 ```
 
-Pin a tag (`@vX.Y.Z`) or a commit for reproducible installs. [Getting started](https://github.com/thuan-NM/Lardva/blob/main/docs/GETTING-STARTED.md) walks through existing repositories, adoption of `install.py` installs, safe updates, uninstall and troubleshooting. Then restart Claude Code or Codex in the project and ask:
+For a reproducible install, pin the version (`lardva==2.0.1`) or install a tag from GitHub: `uv tool install git+https://github.com/thuan-NM/Lardva.git@v2.0.1`. [Getting started](https://github.com/thuan-NM/Lardva/blob/main/docs/GETTING-STARTED.md) walks through existing repositories, adoption of `install.py` installs, safe updates, uninstall and troubleshooting. Then restart Claude Code or Codex in the project and ask:
 
 ```text
 Read AGENTS.md. Use context-sync on this repository; do not modify source or specs; report readiness and open decisions.

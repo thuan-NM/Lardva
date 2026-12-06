@@ -1,6 +1,14 @@
 # Phase 4 release plan: public distribution
 
-Status: prepared, not executed. Nothing in this plan is published, tagged or changed remotely without the owner's approval of that step.
+Status: executed for 2.0.1 (2026-12-06), each step approved by the owner. `v2.0.0` was not published to PyPI (section 4a).
+
+- Tag `v2.0.1` -> `b1f481ea0eae56072b78e60cf255157827a23179`.
+- TestPyPI: run https://github.com/thuan-NM/Lardva/actions/runs/47635453211, https://test.pypi.org/project/lardva/2.0.1/
+- PyPI: run https://github.com/thuan-NM/Lardva/actions/runs/47635857448 (promoted from TestPyPI, no rebuild), https://pypi.org/project/lardva/2.0.1/
+- Digests on both indexes equal the independent local build: wheel `26f5a11224a7b5fd744ab0d0637ce03efad6c7963db1c3c80df8c86345fff40b`, sdist `435ef6994b47762804eae26605d418eda829dc40672506015f33c8c02c408317`. Attestations verified with `pypi-attestations verify pypi --repository https://github.com/thuan-NM/Lardva`.
+- Fresh uv and pipx installs from PyPI on Linux and Windows: `init`, `status`, `doctor`, `update`, `uninstall` exit 0.
+
+The sections below are the plan as prepared; commands shown for 2.0.0 were run with the 2.0.1 values.
 
 Phase 4 distributes the existing `v2.0.0` release. It adds no CLI command, no runtime dependency and no change under `payload/`.
 
@@ -41,7 +49,7 @@ Repository description (remote metadata; owner applies):
 
 Topics: `ai-coding-agents`, `claude-code`, `codex`, `agent-skills`, `spec-driven-development`, `developer-tools`, `engineering-workflow`, `context-engineering`, `python`, `cli`.
 
-Website field: `https://github.com/thuan-NM/Lardva/releases/latest` until a PyPI page exists.
+Website field: `https://pypi.org/project/lardva/`.
 
 README (this branch): CI, latest-release and license badges; a link to [Getting started](GETTING-STARTED.md). The PyPI badge and `uv tool install lardva` are added only after a verified publish.
 
@@ -176,11 +184,11 @@ Record per case: time from install to first `context-sync` report, every non-zer
 - [x] E1 manual acceptance on Windows and Linux: 36/36 each.
 - [x] Name `lardva` unregistered on PyPI and TestPyPI (2026-12-06).
 - [x] `publish.yml` passes actionlint; build job replicated locally with the pinned backend; reproducible bytes.
-- [ ] Owner: versioning decision (section 4a).
+- [x] Owner: versioning decision (section 4a): 2.0.1.
 - [x] Getting-started guide; README badges and link.
-- [ ] Owner: environments and pending publishers (section 4).
-- [ ] Owner-approved TestPyPI run; install from TestPyPI verified; attestations visible.
-- [ ] Owner-approved PyPI run with `expected_sha256`; post-publish verification.
+- [x] Owner: environments and pending publishers (section 4).
+- [x] Owner-approved TestPyPI run; install from TestPyPI verified; attestations visible.
+- [x] Owner-approved PyPI run with `expected_sha256`; post-publish verification.
 - [ ] Owner-approved repository description, topics, Release assets.
 - [ ] Dogfooding sessions recorded.
 

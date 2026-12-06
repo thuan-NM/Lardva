@@ -6,14 +6,22 @@ Requirements: Python 3.11+, git, and [uv](https://docs.astral.sh/uv/) or [pipx](
 
 ## 1. Install the CLI
 
-Pin the release tag:
+From [PyPI](https://pypi.org/project/lardva/) (recommended):
+
+```bash
+uv tool install lardva
+# or
+pipx install lardva
+
+lardva --version    # lardva 2.0.1
+```
+
+Pin `lardva==2.0.1` for a reproducible install. Each release on PyPI carries Trusted Publishing attestations from this repository's `publish` workflow. Alternatively, install a release tag directly from GitHub:
 
 ```bash
 uv tool install git+https://github.com/thuan-NM/Lardva.git@v2.0.1
 # or
 pipx install git+https://github.com/thuan-NM/Lardva.git@v2.0.1
-
-lardva --version    # lardva 2.0.1
 ```
 
 `lardva` has no runtime dependencies, uses no network and runs no other programs.
@@ -70,7 +78,7 @@ Only content that matches a known Lardva release is adopted. Files you changed s
 ## 4. Update safely
 
 ```bash
-uv tool install --force git+https://github.com/thuan-NM/Lardva.git@vX.Y.Z   # the newer tag
+uv tool upgrade lardva           # or: pipx upgrade lardva; for a tag: uv tool install --force git+https://github.com/thuan-NM/Lardva.git@vX.Y.Z
 lardva update --dry-run          # shows replace / delete / add / keep
 lardva update
 lardva status
