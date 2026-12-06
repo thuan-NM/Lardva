@@ -9,11 +9,11 @@ Requirements: Python 3.11+, git, and [uv](https://docs.astral.sh/uv/) or [pipx](
 Pin the release tag:
 
 ```bash
-uv tool install git+https://github.com/thuan-NM/Lardva.git@v2.0.0
+uv tool install git+https://github.com/thuan-NM/Lardva.git@v2.0.1
 # or
-pipx install git+https://github.com/thuan-NM/Lardva.git@v2.0.0
+pipx install git+https://github.com/thuan-NM/Lardva.git@v2.0.1
 
-lardva --version    # lardva 2.0.0
+lardva --version    # lardva 2.0.1
 ```
 
 `lardva` has no runtime dependencies, uses no network and runs no other programs.
